@@ -126,6 +126,12 @@ pip install -e ".[dev]"
 
 A single run typically collects 500-800 unique job posts after deduplication.
 
+### Repeated jobs
+
+Boards often list one job once per country, each with its own address. Before the ads are split into batches, AgentRed merges listings that share a company and the saved description and have similar titles. The kept ad records the IDs and countries of its copies. Repeats with reworded text can still get through, so mappers are told to flag them, and their notes go to the reducer.
+
+Pay from Himalayas keeps the currency and period given by the board.
+
 ## CLI Reference
 
 ```bash
@@ -160,6 +166,7 @@ agentred/
 │   ├── collect/            # Data collection layer
 │   │   ├── __init__.py
 │   │   ├── base.py         # BaseCollector + budget/skill parsing
+│   │   ├── dedup.py        # Merges listings of the same job
 │   │   ├── exa.py          # EXA-powered Upwork + Fiverr
 │   │   ├── himalayas.py    # Himalayas free API
 │   │   └── jobicy.py       # Jobicy free API
@@ -176,6 +183,7 @@ agentred/
 ├── tests/
 │   ├── test_schemas.py     # Budget parsing, model validation
 │   ├── test_mapreduce.py   # Partitioning, mapper I/O
+│   ├── test_repeats_and_pay.py  # Repeated jobs, pay currency
 │   └── test_report.py      # Report generation
 ├── pyproject.toml
 ├── LICENSE

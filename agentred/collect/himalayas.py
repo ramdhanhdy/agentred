@@ -12,7 +12,7 @@ import urllib.request
 from typing import Optional
 
 from agentred.collect.base import BaseCollector, make_job_id
-from agentred.schemas import JobPost, Source
+from agentred.schemas import BudgetType, JobPost, Source
 
 HIMALAYAS_API = "https://himalayas.app/jobs/api/search"
 
@@ -115,14 +115,14 @@ class HimalayasCollector(BaseCollector):
         salary_min = job.get("minSalary") or job.get("salary_min") or job.get("min_salary")
         salary_max = job.get("maxSalary") or job.get("salary_max") or job.get("max_salary")
         salary_period = job.get("salaryPeriod") or job.get("salary_period")
+        currency = job.get("currency") or ""
         budget = ""
-        budget_type_str = "unknown"
+        budget_type = BudgetType.UNKNOWN
         if salary_min and salary_max:
-            budget = f"${salary_min}-${salary_max}"
-            budget_type_str = "hourly" if salary_period == "hourly" else "fixed"
-
-        from agentred.schemas import BudgetType
-        budget_type = BudgetType(budget_type_str) if budget_type_str in ("hourly", "fixed") else BudgetType.UNKNOWN
+            budget = f"{currency or 'currency not given:'} {salary_min}-{salary_max}"
+            if salary_period:
+                budget += f" ({salary_period})"
+                budget_type = BudgetType.HOURLY if salary_period == "hourly" else BudgetType.SALARY
 
         # Category — new API uses "parentCategories" list, old used "category" string
         parent_cats = job.get("parentCategories", [])
@@ -140,6 +140,8 @@ class HimalayasCollector(BaseCollector):
             budget_type=budget_type,
             budget_min=float(salary_min) if salary_min else None,
             budget_max=float(salary_max) if salary_max else None,
+            budget_currency=currency,
+            locations=[str(place) for place in job.get("locationRestrictions") or []],
             category=category,
         )
 

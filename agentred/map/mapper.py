@@ -55,6 +55,8 @@ Rules:
 - Confidence: 1.0 = explicitly stated, 0.7 = strongly implied, 0.5 = inferred
 - Do NOT invent signals that aren't in the data
 - Aggregate: if 3 posts mention "Python", that's one signal with mention_count=3
+- Count each job once: if several posts advertise the same job, count and cite only one of them, and list the others' job_ids in processing_notes
+- Copy pay as written, with its currency code and period. Never convert it or assume dollars
 """
 
 

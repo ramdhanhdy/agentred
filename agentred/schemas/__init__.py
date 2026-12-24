@@ -20,6 +20,7 @@ class Source(str, Enum):
 class BudgetType(str, Enum):
     FIXED = "fixed"
     HOURLY = "hourly"
+    SALARY = "salary"
     UNKNOWN = "unknown"
 
 
@@ -38,6 +39,11 @@ class JobPost(BaseModel):
     budget_type: BudgetType = BudgetType.UNKNOWN
     budget_min: Optional[float] = None
     budget_max: Optional[float] = None
+    budget_currency: str = Field("", description="ISO code, empty if the source gives none")
+    locations: list[str] = Field(default_factory=list, description="Places the job is open to")
+    copy_ids: list[str] = Field(
+        default_factory=list, description="IDs of other listings of this job merged into it"
+    )
     experience_level: str = ""
     posted_at: Optional[datetime] = None
     collected_at: datetime = Field(

@@ -14,7 +14,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
-from agentred.collect import ExaCollector, HimalayasCollector, JobicyCollector
+from agentred.collect import (
+    ExaCollector,
+    HimalayasCollector,
+    JobicyCollector,
+    merge_copies,
+)
 from agentred.map.mapper import build_mapper_prompt, parse_mapper_response
 from agentred.map.partitioner import partition, optimal_batch_size
 from agentred.reduce.reducer import build_reducer_prompt, parse_reducer_response
@@ -91,7 +96,12 @@ def run_mapreduce(
     start_time = time.time()
     run_id = datetime.now(timezone.utc).strftime("%Y-%m-%dt%H%M%SZ")
 
-    # Phase 1: Partition
+    # Phase 1: Merge copies of the same job, then partition
+    collected = len(posts)
+    posts = merge_copies(posts)
+    if len(posts) < collected:
+        print(f"  Merged {collected - len(posts)} copies of the same job", flush=True)
+
     if batch_size is None:
         batch_size = optimal_batch_size(len(posts), max_concurrent)
 
@@ -142,7 +152,7 @@ def run_mapreduce(
     report = RunReport(
         run_id=run_id,
         sources_used=list({p.source.value for p in posts}),
-        total_posts_collected=len(posts),
+        total_posts_collected=collected,
         total_posts_after_dedup=len(posts),
         map_results=map_results,
         reduce_result=reduce_result,

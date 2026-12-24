@@ -58,6 +58,8 @@ Ranking rules:
 - demand_score is 0-100, weighted by mentions, budget, and automation potential
 - Top 10 opportunities maximum
 - Only include opportunities with at least 2 independent source posts
+- Read the mapper notes. Where a mapper reports several posts for the same job, count that job once
+- Keep the currency and period given in budget signals. Never convert them or assume dollars
 - "what_to_build" should be specific: "n8n workflow template marketplace for real estate lead gen" not "automation tool"
 """
 
@@ -93,6 +95,10 @@ def build_reducer_prompt(
             )
 
     signals_json = json.dumps(all_signals, indent=2)
+    notes_json = json.dumps(
+        {r.batch_id: r.processing_notes for r in map_results if r.processing_notes},
+        indent=2,
+    )
 
     return f"""Synthesize the following demand signals from {len(map_results)} mapper agents that analyzed {total_posts} job postings.
 
@@ -101,6 +107,11 @@ Total signals extracted: {len(all_signals)}
 Signals:
 ```json
 {signals_json}
+```
+
+Mapper notes (observations about each batch, including repeated jobs):
+```json
+{notes_json}
 ```
 
 Cluster, rank, and return the top build opportunities. Return only valid JSON."""
