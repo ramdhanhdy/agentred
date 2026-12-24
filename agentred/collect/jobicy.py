@@ -62,25 +62,22 @@ class JobicyCollector(BaseCollector):
         # Company
         company = job.get("companyName", job.get("company", ""))
 
-        # Salary
-        salary = job.get("salary", "")
+        # Salary (min, max or both may be present)
+        salary_min = job.get("salaryMin")
+        salary_max = job.get("salaryMax")
+        currency = job.get("salaryCurrency") or ""
+        period = job.get("salaryPeriod") or ""
+        budget = ""
         budget_type = BudgetType.UNKNOWN
-        budget_min = None
-        budget_max = None
-        if salary:
-            # Jobicy salary format: "$5000 - $7000" or "$50/hr"
-            import re
-            range_match = re.search(r"\$(\d[\d,]*)\s*-\s*\$(\d[\d,]*)", salary)
-            if range_match:
-                budget_min = float(range_match.group(1).replace(",", ""))
-                budget_max = float(range_match.group(2).replace(",", ""))
-                budget_type = BudgetType.FIXED
+        if salary_min or salary_max:
+            if salary_min and salary_max:
+                amount = f"{salary_min}-{salary_max}"
             else:
-                single_match = re.search(r"\$(\d[\d,]*)", salary)
-                if single_match:
-                    budget_min = float(single_match.group(1).replace(",", ""))
-                    budget_max = budget_min
-                    budget_type = BudgetType.FIXED
+                amount = f"from {salary_min}" if salary_min else f"up to {salary_max}"
+            budget = f"{currency or 'currency not given:'} {amount}"
+            if period:
+                budget += f" ({period})"
+                budget_type = BudgetType.HOURLY if period == "hourly" else BudgetType.SALARY
 
         # Industry as category
         industry = job.get("industry", "")
@@ -95,10 +92,11 @@ class JobicyCollector(BaseCollector):
             description=description,
             company=company,
             skills=skills,
-            budget=salary,
+            budget=budget,
             budget_type=budget_type,
-            budget_min=budget_min,
-            budget_max=budget_max,
+            budget_min=float(salary_min) if salary_min else None,
+            budget_max=float(salary_max) if salary_max else None,
+            budget_currency=currency,
             category=industry,
         )
 

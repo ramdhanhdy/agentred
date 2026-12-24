@@ -2,7 +2,7 @@
 
 import json
 
-from agentred.collect import HimalayasCollector, merge_copies
+from agentred.collect import HimalayasCollector, JobicyCollector, merge_copies
 from agentred.map import build_mapper_prompt
 from agentred.orchestrator import run_mapreduce
 from agentred.reduce import build_reducer_prompt
@@ -97,4 +97,27 @@ class TestHimalayasPay:
 
     def test_no_pay(self):
         job = self.parse(currency="USD", salaryPeriod="annual")
+        assert job.budget == "" and job.budget_type == BudgetType.UNKNOWN
+
+
+class TestJobicyPay:
+    def parse(self, **job):
+        return JobicyCollector()._parse_job({"id": 1, "jobTitle": "Engineer", **job})
+
+    def test_range(self):
+        job = self.parse(
+            salaryMin=240000, salaryMax=265000, salaryCurrency="USD", salaryPeriod="yearly"
+        )
+        assert job.budget == "USD 240000-265000 (yearly)"
+        assert (job.budget_min, job.budget_max, job.budget_currency) == (240000, 265000, "USD")
+        assert job.budget_type == BudgetType.SALARY
+
+    def test_only_a_minimum(self):
+        job = self.parse(salaryMin=50, salaryCurrency="EUR", salaryPeriod="hourly")
+        assert job.budget == "EUR from 50 (hourly)"
+        assert job.budget_max is None
+        assert job.budget_type == BudgetType.HOURLY
+
+    def test_no_pay(self):
+        job = self.parse()
         assert job.budget == "" and job.budget_type == BudgetType.UNKNOWN

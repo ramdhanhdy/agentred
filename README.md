@@ -130,7 +130,7 @@ A single run typically collects 500-800 unique job posts after deduplication.
 
 Boards often list one job once per country, each with its own address. Before the ads are split into batches, AgentRed merges listings that share a company and the saved description and have similar titles. The kept ad records the IDs and countries of its copies. Repeats with reworded text can still get through, so mappers are told to flag them, and their notes go to the reducer.
 
-Pay from Himalayas keeps the currency and period given by the board.
+Pay from Himalayas and Jobicy keeps the currency and period given by the board.
 
 ## CLI Reference
 
